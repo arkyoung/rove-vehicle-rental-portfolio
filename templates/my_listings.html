@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>my listings • Rove</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>!function(){var t=localStorage.getItem("rove-theme");t&&document.documentElement.setAttribute("data-theme",t)}();</script>
+</head>
+<body>
+{% from '_macros.html' import render_flashes %}
+
+<div class="navbar">
+    <a href="/" class="logo">Rove</a>
+    <div class="nav-links">
+        <a href="/listings/mine">my listings</a>
+        <a href="/listings/new" class="nav-button accent-button">+ new listing</a>
+        <a href="/dashboard">dashboard</a>
+        <a href="/logout" class="nav-button">logout</a>
+    </div>
+</div>
+
+{{ render_flashes() }}
+
+<div class="container">
+    <div class="page-header fade-in">
+        <h1 class="section-title">My Listings</h1>
+        <p>Manage your posted vehicles and review incoming bookings.</p>
+    </div>
+
+    {% if listings %}
+        <div class="grid fade-in-2">
+            {% for v in listings %}
+                <div class="card listing-card">
+                    {% if v['image'] %}
+                        <img src="{{ url_for('static', filename='uploads/' + v['image']) }}"
+                             alt="{{ v['name'] }}" class="vehicle-image">
+                    {% else %}
+                        <div class="vehicle-image no-image">
+                            <i data-lucide="image-off"></i>
+                        </div>
+                    {% endif %}
+
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                        <h3>{{ v['name'] }}</h3>
+                        {% if v['available'] == 1 %}
+                            <span class="badge badge-available">available</span>
+                        {% else %}
+                            <span class="badge badge-unavailable">rented out</span>
+                        {% endif %}
+                    </div>
+
+                    <p>{{ v['vehicle_type'] }}{% if v['location'] %} · {{ v['location'] }}{% endif %}</p>
+                    <p style="color:var(--accent);font-size:16px;font-weight:500;">
+                        ₦{{ "{:,}".format(v['price']) }} <span style="color:var(--muted);font-size:13px;font-weight:400;">/ day</span>
+                    </p>
+
+                    {% if v['description'] %}
+                        <p style="font-size:13px;margin-top:6px;">{{ v['description'][:80] }}{% if v['description']|length > 80 %}…{% endif %}</p>
+                    {% endif %}
+
+                    <div class="listing-actions">
+                        <a href="/listings/{{ v['id'] }}/bookings" class="button button-primary" style="font-size:13px;padding:9px 16px;">
+                            <i data-lucide="clipboard-list" style="width:14px;height:14px;"></i> bookings
+                        </a>
+                        <a href="/listings/{{ v['id'] }}/edit" class="button button-ghost" style="font-size:13px;padding:9px 16px;">
+                            <i data-lucide="pencil" style="width:14px;height:14px;"></i> edit
+                        </a>
+                        <form action="/listings/{{ v['id'] }}/delete" method="POST" style="margin:0;"
+                              onsubmit="return confirm('Remove this listing permanently?')">
+                            <button type="submit" style="font-size:13px;padding:9px 16px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:999px;">
+                                <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state fade-in-2">
+            <i data-lucide="car" style="width:40px;height:40px;color:var(--muted);margin-bottom:16px;"></i>
+            <p>No listings yet.</p>
+            <br>
+            <a href="/listings/new" class="button button-primary">post your first vehicle →</a>
+        </div>
+    {% endif %}
+</div>
+
+<script>lucide.createIcons();</script>
+{% from '_navbar.html' import render_theme_toggle %}
+{{ render_theme_toggle() }}
+</body>
+</html>

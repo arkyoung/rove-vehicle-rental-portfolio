@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>dashboard • Rove</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>!function(){var t=localStorage.getItem("rove-theme");t&&document.documentElement.setAttribute("data-theme",t)}();</script>
+</head>
+<body>
+{% from '_macros.html' import render_flashes %}
+
+<div class="navbar">
+    <a href="/" class="logo">Rove</a>
+    <div class="nav-links">
+        <a href="/vehicles">vehicles</a>
+        <a href="/my_bookings">bookings</a>
+        <a href="/logout" class="nav-button">logout</a>
+    </div>
+</div>
+
+{{ render_flashes() }}
+
+<div class="container">
+    <div class="dashboard-welcome fade-in">
+        <h1>Good to see you,<br>{{ username }}.</h1>
+        <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+            <span class="badge" style="display:inline-flex;align-items:center;gap:6px;">
+                <i data-lucide="user-round" style="width:13px;height:13px;"></i> rentee
+            </span>
+            {% if is_verified == 1 %}
+                <span class="badge badge-verified" style="display:inline-flex;align-items:center;gap:6px;">
+                    <i data-lucide="shield-check" style="width:13px;height:13px;"></i> verified
+                </span>
+            {% else %}
+                <span class="badge badge-unverified" style="display:inline-flex;align-items:center;gap:6px;">
+                    <i data-lucide="shield-off" style="width:13px;height:13px;"></i> pending verification
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="grid fade-in-2">
+        <div class="card">
+            <div class="feature-icon"><i data-lucide="search"></i></div>
+            <h3>browse vehicles</h3>
+            <p>Explore available listings from verified renters across the platform.</p>
+            <br>
+            <a href="/vehicles" class="button button-primary">view vehicles →</a>
+        </div>
+        <div class="card">
+            <div class="feature-icon"><i data-lucide="clipboard-list"></i></div>
+            <h3>my bookings</h3>
+            <p>Track the status of your active and past rental requests.</p>
+            <br>
+            <a href="/my_bookings" class="button button-ghost">view bookings →</a>
+        </div>
+    </div>
+</div>
+
+<script>lucide.createIcons();</script>
+{% from '_navbar.html' import render_theme_toggle %}
+{{ render_theme_toggle() }}
+</body>
+</html>

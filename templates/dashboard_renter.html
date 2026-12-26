@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>renter dashboard • Rove</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>!function(){var t=localStorage.getItem("rove-theme");t&&document.documentElement.setAttribute("data-theme",t)}();</script>
+</head>
+<body>
+{% from '_macros.html' import render_flashes %}
+
+<div class="navbar">
+    <a href="/" class="logo">Rove</a>
+    <div class="nav-links">
+        <a href="/listings/mine">my listings</a>
+        <a href="/vehicles">browse</a>
+        <a href="/logout" class="nav-button">logout</a>
+    </div>
+</div>
+
+{{ render_flashes() }}
+
+<div class="container">
+    <div class="dashboard-welcome fade-in">
+        <h1>Welcome back,<br>{{ username }}.</h1>
+        <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+            <span class="badge" style="display:inline-flex;align-items:center;gap:6px;">
+                <i data-lucide="car" style="width:13px;height:13px;"></i> renter
+            </span>
+            {% if is_verified == 1 %}
+                <span class="badge badge-verified" style="display:inline-flex;align-items:center;gap:6px;">
+                    <i data-lucide="shield-check" style="width:13px;height:13px;"></i> verified
+                </span>
+            {% else %}
+                <span class="badge badge-unverified" style="display:inline-flex;align-items:center;gap:6px;">
+                    <i data-lucide="shield-off" style="width:13px;height:13px;"></i> pending verification
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- stat strip -->
+    <div class="stat-strip fade-in-2">
+        <div class="stat-item">
+            <div class="stat-value">{{ listing_count }}</div>
+            <div class="stat-label">listings</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-value">
+                {{ pending_count }}
+                {% if pending_count > 0 %}
+                    <span class="notif-dot"></span>
+                {% endif %}
+            </div>
+            <div class="stat-label">pending bookings</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-value">{{ active_count }}</div>
+            <div class="stat-label">active rentals</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-value accent">₦{{ "{:,}".format(total_earned) }}</div>
+            <div class="stat-label">total earned</div>
+        </div>
+    </div>
+
+    <div class="grid fade-in-3">
+        <div class="card">
+            <div class="feature-icon"><i data-lucide="list"></i></div>
+            <h3>my listings</h3>
+            <p>Manage your posted vehicles, edit details, or remove listings.</p>
+            <br>
+            <a href="/listings/mine" class="button button-primary">manage listings →</a>
+        </div>
+
+        <div class="card">
+            <div class="feature-icon" style="position:relative;">
+                <i data-lucide="bell"></i>
+                {% if pending_count > 0 %}
+                    <span class="notif-badge">{{ pending_count }}</span>
+                {% endif %}
+            </div>
+            <h3>booking requests</h3>
+            <p>
+                {% if pending_count > 0 %}
+                    You have <strong>{{ pending_count }}</strong> pending booking request{{ 's' if pending_count != 1 }}.
+                {% else %}
+                    No pending requests right now.
+                {% endif %}
+            </p>
+            <br>
+            <a href="/listings/mine" class="button button-ghost">review requests →</a>
+        </div>
+
+        {% if is_verified != 1 %}
+        <div class="card" style="border-color:rgba(201,169,110,0.2);">
+            <div class="feature-icon"><i data-lucide="shield-alert"></i></div>
+            <h3>verification needed</h3>
+            <p>Your account is awaiting admin verification. Once verified, you can start posting listings.</p>
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="feature-icon"><i data-lucide="plus-circle"></i></div>
+            <h3>new listing</h3>
+            <p>Post a vehicle and start receiving booking requests.</p>
+            <br>
+            <a href="/listings/new" class="button button-ghost">add vehicle →</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>lucide.createIcons();</script>
+{% from '_navbar.html' import render_theme_toggle %}
+{{ render_theme_toggle() }}
+</body>
+</html>

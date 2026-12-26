@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'edit listing' if listing else 'new listing' }} • Rove</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>!function(){var t=localStorage.getItem("rove-theme");t&&document.documentElement.setAttribute("data-theme",t)}();</script>
+</head>
+<body>
+{% from '_macros.html' import render_flashes %}
+
+<div class="navbar">
+    <a href="/" class="logo">Rove</a>
+    <div class="nav-links">
+        <a href="/listings/mine">my listings</a>
+        <a href="/dashboard">dashboard</a>
+        <a href="/logout" class="nav-button">logout</a>
+    </div>
+</div>
+
+{{ render_flashes() }}
+
+<div class="auth-wrap" style="align-items:flex-start; padding-top:60px;">
+    <div class="form-card" style="max-width:560px; width:100%;">
+        <div class="form-eyebrow">{{ 'edit listing' if listing else 'new listing' }}</div>
+        <h1 class="auth-title">{{ 'Update your vehicle' if listing else 'List your vehicle' }}</h1>
+        <p class="auth-subtitle">Fill in the details rentees will see when browsing.</p>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <label>vehicle name</label>
+            <input type="text" name="name" placeholder="e.g. Toyota Camry 2022"
+                   value="{{ listing['name'] if listing else '' }}" required>
+
+            <label style="margin-top:20px;">vehicle type</label>
+            <select name="vehicle_type" class="select-input">
+                {% set types = ['Sedan','SUV','Truck','Van','Convertible','Hatchback','Other'] %}
+                {% for t in types %}
+                    <option value="{{ t }}"
+                        {{ 'selected' if listing and listing['vehicle_type'] == t else '' }}>
+                        {{ t }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label style="margin-top:20px;">location</label>
+            <input type="text" name="location" placeholder="e.g. Lagos, Abuja"
+                   value="{{ listing['location'] if listing and listing['location'] else '' }}">
+
+            <label style="margin-top:20px;">description</label>
+            <textarea name="description" rows="3" placeholder="Brief description of the vehicle, features, conditions…">{{ listing['description'] if listing and listing['description'] else '' }}</textarea>
+
+            <label style="margin-top:20px;">price per day (₦)</label>
+            <input type="number" name="price" placeholder="e.g. 25000" min="1"
+                   value="{{ listing['price'] if listing else '' }}" required>
+
+            <label style="margin-top:20px;">vehicle photo</label>
+            {% if listing and listing['image'] %}
+                <div class="current-image-preview">
+                    <img src="{{ url_for('static', filename='uploads/' + listing['image']) }}"
+                         alt="current photo">
+                    <span>Current photo — upload a new one to replace it</span>
+                </div>
+            {% endif %}
+            <div class="file-drop" id="fileDrop">
+                <i data-lucide="image-plus" style="width:28px;height:28px;color:var(--muted);"></i>
+                <span id="fileLabel">Click or drag to upload an image</span>
+                <span style="font-size:12px;color:var(--muted);">JPG, PNG or WebP · max 5 MB</span>
+                <input type="file" name="image" id="imageInput" accept=".jpg,.jpeg,.png,.webp"
+                       style="position:absolute;inset:0;opacity:0;cursor:pointer;">
+            </div>
+
+            <button type="submit" class="auth-button" style="margin-top:28px;">
+                {{ 'save changes →' if listing else 'post listing →' }}
+            </button>
+        </form>
+
+        <p class="auth-footer" style="margin-top:16px;">
+            <a href="/listings/mine">← back to my listings</a>
+        </p>
+    </div>
+</div>
+
+<script>
+lucide.createIcons();
+const input = document.getElementById('imageInput');
+const label = document.getElementById('fileLabel');
+input.addEventListener('change', () => {
+    label.textContent = input.files[0] ? input.files[0].name : 'Click or drag to upload an image';
+});
+</script>
+{% from '_navbar.html' import render_theme_toggle %}
+{{ render_theme_toggle() }}
+</body>
+</html>

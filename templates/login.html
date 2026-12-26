@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>login • Rove</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>!function(){var t=localStorage.getItem("rove-theme");t&&document.documentElement.setAttribute("data-theme",t)}();</script>
+</head>
+<body>
+{% from '_macros.html' import render_flashes %}
+
+<div class="navbar">
+    <a href="/" class="logo">Rove</a>
+    <div class="nav-links">
+        <a href="/">home</a>
+        <a href="/register" class="nav-button accent-button">sign up</a>
+    </div>
+</div>
+
+{{ render_flashes() }}
+
+<div class="auth-wrap">
+    <div class="form-card">
+        <div class="form-eyebrow">welcome back</div>
+        <h1 class="auth-title">Login to continue</h1>
+        <p class="auth-subtitle">Access your dashboard and rental activity.</p>
+
+        <form method="POST">
+            <label>email</label>
+            <input type="email" name="email" placeholder="you@example.com" required>
+
+            <label>password</label>
+            <input type="password" name="password" placeholder="••••••••" required>
+
+            <button type="submit" class="auth-button">login</button>
+        </form>
+
+        <p class="auth-footer">
+            Don't have an account? <a href="/register">sign up</a>
+        </p>
+    </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+<script>lucide.createIcons();</script>
+{% from '_navbar.html' import render_theme_toggle %}
+{{ render_theme_toggle() }}
+</body>
+</html>

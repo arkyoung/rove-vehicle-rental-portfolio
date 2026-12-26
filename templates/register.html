@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>register • Rove</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>!function(){var t=localStorage.getItem("rove-theme");t&&document.documentElement.setAttribute("data-theme",t)}();</script>
+</head>
+<body>
+{% from '_macros.html' import render_flashes %}
+
+<div class="navbar">
+    <a href="/" class="logo">Rove</a>
+    <div class="nav-links">
+        <a href="/">home</a>
+        <a href="/login" class="nav-button">login</a>
+    </div>
+</div>
+
+{{ render_flashes() }}
+
+<div class="auth-wrap">
+    <div class="form-card" style="max-width:500px;">
+        <div class="form-eyebrow">get started</div>
+        <h1 class="auth-title">Create your account</h1>
+        <p class="auth-subtitle">Join Rove — tell us how you'd like to use the platform.</p>
+
+        <form method="POST">
+
+            <!-- role picker -->
+            <div class="role-picker">
+                <label class="role-option" id="label-rentee">
+                    <input type="radio" name="role" value="rentee" checked>
+                    <div class="role-card" id="card-rentee">
+                        <i data-lucide="key-round" class="role-icon"></i>
+                        <div>
+                            <div class="role-title">Rentee</div>
+                            <div class="role-desc">I want to hire a vehicle</div>
+                        </div>
+                    </div>
+                </label>
+                <label class="role-option" id="label-renter">
+                    <input type="radio" name="role" value="renter">
+                    <div class="role-card" id="card-renter">
+                        <i data-lucide="car" class="role-icon"></i>
+                        <div>
+                            <div class="role-title">Renter</div>
+                            <div class="role-desc">I want to list my vehicle</div>
+                        </div>
+                    </div>
+                </label>
+            </div>
+
+            <label>username</label>
+            <input type="text" name="username" placeholder="your name" required>
+
+            <label style="margin-top:20px;">email</label>
+            <input type="email" name="email" placeholder="you@example.com" required>
+
+            <label style="margin-top:20px;">password</label>
+            <input type="password" name="password" placeholder="min. 6 characters" required>
+
+            <label style="margin-top:20px;">confirm password</label>
+            <input type="password" name="password2" placeholder="repeat password" required>
+
+            <button type="submit" class="auth-button">create account →</button>
+        </form>
+
+        <p class="auth-footer">Already have an account? <a href="/login">login</a></p>
+    </div>
+</div>
+
+<script>
+lucide.createIcons();
+const radios = document.querySelectorAll('input[name="role"]');
+radios.forEach(r => r.addEventListener('change', () => {
+    document.querySelectorAll('.role-card').forEach(c => c.classList.remove('role-card-active'));
+    document.getElementById('card-' + r.value).classList.add('role-card-active');
+}));
+// set initial active
+document.getElementById('card-rentee').classList.add('role-card-active');
+</script>
+{% from '_navbar.html' import render_theme_toggle %}
+{{ render_theme_toggle() }}
+</body>
+</html>

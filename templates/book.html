@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>book {{ vehicle['name'] }} • Rove</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>!function(){var t=localStorage.getItem("rove-theme");t&&document.documentElement.setAttribute("data-theme",t)}();</script>
+</head>
+<body>
+{% from '_macros.html' import render_flashes %}
+
+<div class="navbar">
+    <a href="/" class="logo">Rove</a>
+    <div class="nav-links">
+        <a href="/vehicles">vehicles</a>
+        <a href="/my_bookings">bookings</a>
+        <a href="/dashboard">dashboard</a>
+        <a href="/logout" class="nav-button">logout</a>
+    </div>
+</div>
+
+{{ render_flashes() }}
+
+<div class="booking-wrap">
+    <div class="booking-card">
+        <div class="form-eyebrow">new booking</div>
+        <h1 class="auth-title">Choose your dates</h1>
+        <p class="auth-subtitle">Select your pickup and return dates below.</p>
+
+        <div class="booking-vehicle-summary">
+            <div>
+                <div class="name">{{ vehicle['name'] }}</div>
+                <div class="type">
+                    {{ vehicle['vehicle_type'] }}
+                    {% if vehicle['location'] %}· {{ vehicle['location'] }}{% endif %}
+                </div>
+                <a href="/renter/{{ vehicle['owner_uid'] }}"
+                   style="font-size:12px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-top:4px;">
+                    <i data-lucide="user-round" style="width:11px;height:11px;"></i>
+                    {{ vehicle['owner_name'] }}
+                </a>
+            </div>
+            <div class="price">
+                ₦{{ "{:,}".format(vehicle['price']) }}
+                <span>per day</span>
+            </div>
+        </div>
+
+        <form method="POST" id="bookingForm">
+            <div class="date-row">
+                <div>
+                    <label>start date</label>
+                    <input type="date" name="start_date" id="startDate" min="{{ today }}" required>
+                </div>
+                <div>
+                    <label>end date</label>
+                    <input type="date" name="end_date" id="endDate" min="{{ today }}" required>
+                </div>
+            </div>
+
+            <div class="cost-preview" id="costPreview">
+                <span>estimated total</span>
+                <span class="cost-value" id="costValue">—</span>
+            </div>
+
+            <button type="submit" class="auth-button" style="margin-top:24px;">
+                confirm booking →
+            </button>
+        </form>
+
+        <p class="auth-footer" style="margin-top:16px;">
+            <a href="/vehicles">← back to vehicles</a>
+        </p>
+    </div>
+</div>
+
+<script>
+lucide.createIcons();
+const pricePerDay = {{ vehicle['price'] }};
+const startInput  = document.getElementById('startDate');
+const endInput    = document.getElementById('endDate');
+const costValue   = document.getElementById('costValue');
+
+function updateCost() {
+    const start = new Date(startInput.value);
+    const end   = new Date(endInput.value);
+    if (startInput.value && endInput.value && end > start) {
+        const days  = Math.round((end - start) / (1000 * 60 * 60 * 24));
+        costValue.textContent = '₦' + (days * pricePerDay).toLocaleString();
+        endInput.min = startInput.value;
+    } else {
+        costValue.textContent = '—';
+    }
+}
+
+startInput.addEventListener('change', () => {
+    if (endInput.value && endInput.value <= startInput.value) endInput.value = '';
+    endInput.min = startInput.value;
+    updateCost();
+});
+endInput.addEventListener('change', updateCost);
+</script>
+{% from '_navbar.html' import render_theme_toggle %}
+{{ render_theme_toggle() }}
+</body>
+</html>

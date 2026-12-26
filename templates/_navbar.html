@@ -1,0 +1,58 @@
+{% macro render_navbar(role=None, is_admin=0) %}
+<div class="navbar">
+    <a href="/" class="logo">Rove</a>
+    <div class="nav-links">
+        {% if is_admin == 1 %}
+            <a href="/vehicles">vehicles</a>
+            <a href="/logout" class="nav-button">logout</a>
+
+        {% elif role == 'renter' %}
+            <a href="/listings/mine">my listings</a>
+            <a href="/vehicles">browse</a>
+            <a href="/dashboard">dashboard</a>
+            <a href="/logout" class="nav-button">logout</a>
+
+        {% elif role == 'rentee' %}
+            <a href="/vehicles">vehicles</a>
+            <a href="/my_bookings">bookings</a>
+            <a href="/dashboard">dashboard</a>
+            <a href="/logout" class="nav-button">logout</a>
+
+        {% else %}
+            {# logged-out #}
+            <a href="/vehicles">vehicles</a>
+            <a href="/login" class="nav-button">login</a>
+            <a href="/register" class="nav-button accent-button">sign up</a>
+        {% endif %}
+    </div>
+</div>
+{% endmacro %}
+
+
+{% macro render_theme_toggle() %}
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" type="button">
+    <i data-lucide="moon" class="icon-moon"></i>
+    <i data-lucide="sun"  class="icon-sun"></i>
+</button>
+
+<script>
+    // Apply saved theme immediately to avoid flash
+    (function() {
+        const saved = localStorage.getItem('rove-theme');
+        if (saved) document.documentElement.setAttribute('data-theme', saved);
+    })();
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const btn   = document.getElementById('themeToggle');
+        const root  = document.documentElement;
+
+        btn.addEventListener('click', function() {
+            const current = root.getAttribute('data-theme');
+            const next    = current === 'light' ? 'dark' : 'light';
+            root.setAttribute('data-theme', next);
+            localStorage.setItem('rove-theme', next);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+    });
+</script>
+{% endmacro %}

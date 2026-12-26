@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>admin • Rove</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>!function(){var t=localStorage.getItem("rove-theme");t&&document.documentElement.setAttribute("data-theme",t)}();</script>
+</head>
+<body>
+{% from '_macros.html' import render_flashes %}
+
+<div class="navbar">
+    <a href="/" class="logo">Rove</a>
+    <div class="nav-links">
+        <a href="/vehicles">vehicles</a>
+        <a href="/logout" class="nav-button">logout</a>
+    </div>
+</div>
+
+{{ render_flashes() }}
+
+<div class="container">
+    <div class="page-header fade-in">
+        <h1 class="section-title">Admin Dashboard</h1>
+        <p>Platform overview and user management.</p>
+    </div>
+
+    <!-- stat strip -->
+    <div class="stat-strip fade-in-2" style="margin-bottom:56px;">
+        <div class="stat-item">
+            <div class="stat-value">{{ total_users }}</div>
+            <div class="stat-label">total users</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-value">{{ total_renters }}</div>
+            <div class="stat-label">renters</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-value">{{ total_rentees }}</div>
+            <div class="stat-label">rentees</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-value">{{ total_listings }}</div>
+            <div class="stat-label">listings</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-value">
+                {{ pending_bookings }}
+                {% if pending_bookings > 0 %}<span class="notif-dot"></span>{% endif %}
+            </div>
+            <div class="stat-label">pending bookings</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-value accent">₦{{ "{:,}".format(total_revenue) }}</div>
+            <div class="stat-label">platform revenue</div>
+        </div>
+    </div>
+
+    <!-- users -->
+    <h2 class="admin-section-title fade-in-2">
+        Users
+        {% if unverified_count > 0 %}
+            <span class="badge badge-pending" style="font-size:13px;vertical-align:middle;margin-left:10px;">
+                {{ unverified_count }} awaiting verification
+            </span>
+        {% endif %}
+    </h2>
+
+    <div class="fade-in-3" style="margin-bottom:16px;">
+        {% for user in users %}
+            <div class="list-item">
+                <div class="list-item-info">
+                    <strong>{{ user['username'] }}</strong>
+                    <span>
+                        {{ user['email'] }} &nbsp;·&nbsp;
+                        <span style="text-transform:capitalize;">{{ user['role'] }}</span>
+                    </span>
+                </div>
+                <div class="list-item-actions" style="align-items:center;gap:10px;">
+                    {% if user['is_verified'] == 1 %}
+                        <span class="badge badge-verified" style="display:inline-flex;align-items:center;gap:5px;">
+                            <i data-lucide="shield-check" style="width:12px;height:12px;"></i> verified
+                        </span>
+                        <form action="/unverify_user/{{ user['id'] }}" method="POST" style="margin:0;">
+                            <button type="submit" style="padding:7px 14px;font-size:12px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:999px;transform:none;">
+                                revoke
+                            </button>
+                        </form>
+                    {% else %}
+                        <span class="badge badge-unverified" style="display:inline-flex;align-items:center;gap:5px;">
+                            <i data-lucide="shield-off" style="width:12px;height:12px;"></i> unverified
+                        </span>
+                        <form action="/verify_user/{{ user['id'] }}" method="POST" style="margin:0;">
+                            <button type="submit" style="padding:7px 14px;font-size:12px;">verify →</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>lucide.createIcons();</script>
+{% from '_navbar.html' import render_theme_toggle %}
+{{ render_theme_toggle() }}
+</body>
+</html>

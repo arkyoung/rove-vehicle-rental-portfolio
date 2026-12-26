@@ -1,0 +1,31 @@
+{% macro render_flashes() %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<ul class="flash-list">
+    {% for category, message in messages %}
+    <li class="flash {{ category }}">
+        <svg data-lucide="{% if category == 'error' %}alert-circle{% else %}check-circle{% endif %}" width="15" height="15"></svg>
+        {{ message }}
+        <button class="flash-close" onclick="this.parentElement.remove()" type="button">
+            <svg data-lucide="x" width="14" height="14"></svg>
+        </button>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endwith %}
+{% endmacro %}
+
+{% macro status_badge(status, returned=0) %}
+    {% if status == 'Pending' %}
+        <span class="badge badge-pending">Pending</span>
+    {% elif status == 'Approved' and returned == 1 %}
+        <span class="badge badge-returned">Returned</span>
+    {% elif status == 'Approved' %}
+        <span class="badge badge-approved">Approved</span>
+    {% elif status == 'Rejected' %}
+        <span class="badge badge-rejected">Rejected</span>
+    {% else %}
+        <span class="badge">{{ status }}</span>
+    {% endif %}
+{% endmacro %}

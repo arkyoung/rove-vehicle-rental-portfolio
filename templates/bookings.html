@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>my bookings • Rove</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>!function(){var t=localStorage.getItem("rove-theme");t&&document.documentElement.setAttribute("data-theme",t)}();</script>
+</head>
+<body>
+{% from '_macros.html' import render_flashes %}
+
+<div class="navbar">
+    <a href="/" class="logo">Rove</a>
+    <div class="nav-links">
+        <a href="/vehicles">vehicles</a>
+        <a href="/my_bookings">bookings</a>
+        <a href="/dashboard">dashboard</a>
+        <a href="/logout" class="nav-button">logout</a>
+    </div>
+</div>
+
+{{ render_flashes() }}
+
+<div class="container">
+    <div class="page-header fade-in">
+        <h1 class="section-title">My Bookings</h1>
+        <p>Your active and past rental requests.</p>
+    </div>
+
+    {% if bookings %}
+        <div class="fade-in-2">
+            {% for b in bookings %}
+                <div class="list-item">
+                    <div class="list-item-info">
+                        <strong>{{ b['name'] }}</strong>
+                        <span>
+                            {{ b['vehicle_type'] }}
+                            {% if b['start_date'] and b['end_date'] %}
+                                &nbsp;·&nbsp; {{ b['start_date'] }} → {{ b['end_date'] }}
+                            {% endif %}
+                            &nbsp;·&nbsp;
+                            <a href="/renter/{{ b['owner_id'] }}"
+                               style="color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px;">
+                                <i data-lucide="user-round" style="width:12px;height:12px;"></i>
+                                {{ b['owner_name'] }}
+                            </a>
+                        </span>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                        {% if b['total_cost'] %}
+                            <span style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--accent);letter-spacing:-0.02em;">
+                                ₦{{ "{:,}".format(b['total_cost']) }}
+                            </span>
+                        {% endif %}
+
+                        {% if b['status'] == 'Pending' %}
+                            <span class="badge badge-pending" style="display:inline-flex;align-items:center;gap:5px;">
+                                <i data-lucide="clock" style="width:12px;height:12px;"></i> pending
+                            </span>
+                            <form action="/cancel_booking/{{ b['id'] }}" method="POST" style="margin:0;"
+                                  onsubmit="return confirm('Cancel this booking?')">
+                                <button type="submit" style="padding:7px 14px;font-size:13px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:999px;transform:none;">
+                                    cancel
+                                </button>
+                            </form>
+                        {% elif b['status'] == 'Approved' %}
+                            <span class="badge badge-approved" style="display:inline-flex;align-items:center;gap:5px;">
+                                <i data-lucide="check" style="width:12px;height:12px;"></i> approved
+                            </span>
+                        {% elif b['status'] == 'Returned' %}
+                            <span class="badge badge-verified" style="display:inline-flex;align-items:center;gap:5px;">
+                                <i data-lucide="archive" style="width:12px;height:12px;"></i> returned
+                            </span>
+                        {% elif b['status'] == 'Rejected' %}
+                            <span class="badge badge-rejected" style="display:inline-flex;align-items:center;gap:5px;">
+                                <i data-lucide="x" style="width:12px;height:12px;"></i> rejected
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state fade-in-2">
+            <i data-lucide="clipboard-list" style="width:40px;height:40px;color:var(--muted);margin-bottom:16px;"></i>
+            <p>No bookings yet.</p>
+            <br>
+            <a href="/vehicles" class="button button-primary">browse vehicles →</a>
+        </div>
+    {% endif %}
+</div>
+
+<script>lucide.createIcons();</script>
+{% from '_navbar.html' import render_theme_toggle %}
+{{ render_theme_toggle() }}
+</body>
+</html>

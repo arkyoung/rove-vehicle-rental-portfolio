@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rove — Vehicle Rentals</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>!function(){var t=localStorage.getItem("rove-theme");t&&document.documentElement.setAttribute("data-theme",t)}();</script>
+</head>
+<body>
+{% from '_macros.html' import render_flashes %}
+
+<div class="navbar">
+    <a href="/" class="logo">Rove</a>
+    <div class="nav-links">
+        {% if 'user_id' in session %}
+            <a href="/vehicles">vehicles</a>
+            <a href="/dashboard">dashboard</a>
+            {% if session.get('is_admin') == 1 %}
+                <a href="/admin">admin</a>
+            {% endif %}
+            <a href="/logout" class="nav-button">logout</a>
+        {% else %}
+            <a href="/login" class="nav-button">login</a>
+            <a href="/register" class="nav-button accent-button">sign up</a>
+        {% endif %}
+    </div>
+</div>
+
+{{ render_flashes() }}
+
+<section class="hero-wrap">
+    <div class="hero-glow"></div>
+    <div class="hero-eyebrow">vehicle rentals, reimagined</div>
+    <h1 class="hero-title">Ro<em>ve</em></h1>
+    <p class="hero-subtitle">
+        A two-sided platform connecting vehicle owners with people who need a ride.
+        Verified renters, seamless bookings, real-time availability.
+    </p>
+    <div class="hero-actions">
+        <a href="/vehicles" class="button button-primary">browse vehicles</a>
+        {% if 'user_id' not in session %}
+        <a href="/register" class="button button-ghost">create account</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="container features-section">
+    <div class="grid">
+        <div class="card feature-card fade-in">
+            <div class="feature-icon">
+                <svg data-lucide="car" width="20" height="20"></svg>
+            </div>
+            <h3>wide fleet</h3>
+            <p>Browse sedans, SUVs, trucks and premium vehicles listed by verified owners.</p>
+        </div>
+        <div class="card feature-card fade-in-2">
+            <div class="feature-icon">
+                <svg data-lucide="shield-check" width="20" height="20"></svg>
+            </div>
+            <h3>verified renters</h3>
+            <p>Every vehicle owner is manually verified before their listings go live on the platform.</p>
+        </div>
+        <div class="card feature-card fade-in-3">
+            <div class="feature-icon">
+                <svg data-lucide="calendar-check" width="20" height="20"></svg>
+            </div>
+            <h3>live availability</h3>
+            <p>Real-time booking status, owner-controlled approvals, and automatic re-listing on return.</p>
+        </div>
+    </div>
+</section>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+<script>lucide.createIcons();</script>
+{% from '_navbar.html' import render_theme_toggle %}
+{{ render_theme_toggle() }}
+</body>
+</html>
